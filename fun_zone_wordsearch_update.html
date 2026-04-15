@@ -1,0 +1,344 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: #fff9f5; color: #3a2e4a; }
+  .hero { background: linear-gradient(135deg, #ffb3d9 0%, #ffd6f0 40%, #c5b3f7 100%); padding: 1.5rem 1rem 1rem; text-align: center; }
+  .hero::before { content: '★ ♦ ★ ♦ ★ ♦ ★ ♦ ★ ♦ ★ ♦ ★'; display: block; font-size: 12px; color: rgba(255,255,255,0.6); letter-spacing: 4px; margin-bottom: 0.5rem; }
+  .hero h1 { font-family: 'Baloo 2', cursive; font-size: clamp(1.8rem,5vw,3rem); font-weight: 800; color: #fff; text-shadow: 3px 3px 0 #c06090, -1px -1px 0 #c06090; line-height: 1.1; }
+  .hero p { font-size: 1rem; color: rgba(255,255,255,0.9); margin-top: 0.4rem; font-weight: 600; }
+  .nav { display: flex; justify-content: center; gap: 8px; padding: 1rem; background: #fff; border-bottom: 3px solid #ffd6f0; flex-wrap: wrap; }
+  .nav-btn { font-family: 'Baloo 2', cursive; font-size: 0.95rem; font-weight: 700; border: none; padding: 8px 18px; border-radius: 50px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; box-shadow: 0 4px 0 rgba(0,0,0,0.12); }
+  .nav-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.12); }
+  .nav-btn.jokes { background: #ffb3d9; color: #7a1040; }
+  .nav-btn.riddles { background: #ffe0a0; color: #7a4800; }
+  .nav-btn.wordsearch { background: #b3e6ff; color: #004f7a; }
+  .nav-btn.sudoku { background: #c5f0c5; color: #1a5c1a; }
+  .nav-btn.active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.12); outline: 3px solid #c06090; }
+  .main { max-width: 720px; margin: 0 auto; padding: 1rem; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: #fff; border-radius: 20px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 4px 20px rgba(180,100,200,0.1); border: 2px solid #ffd6f0; }
+  .section-title { font-family: 'Baloo 2', cursive; font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .refresh-btn { font-family: 'Baloo 2', cursive; font-size: 0.9rem; font-weight: 700; background: linear-gradient(135deg, #c5b3f7, #ffb3d9); color: #4a1c6c; border: none; padding: 8px 18px; border-radius: 50px; cursor: pointer; box-shadow: 0 3px 0 #9b7cc8; transition: transform 0.1s; display: inline-flex; align-items: center; gap: 6px; }
+  .refresh-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9b7cc8; }
+  .joke-text { font-size: 1.1rem; line-height: 1.6; color: #3a2e4a; font-weight: 600; }
+  .punchline { font-size: 1.1rem; font-weight: 700; color: #c06090; margin-top: 0.5rem; padding: 0.5rem 1rem; background: #fff0f8; border-radius: 10px; display: none; }
+  .reveal-btn { font-family: 'Baloo 2', cursive; font-size: 0.85rem; font-weight: 700; background: #ffe0a0; color: #7a4800; border: none; padding: 6px 14px; border-radius: 50px; cursor: pointer; margin-top: 0.75rem; box-shadow: 0 2px 0 #c89000; transition: transform 0.1s; }
+  .reveal-btn:active { transform: translateY(2px); }
+
+  /* WORD SEARCH */
+  #ws-grid { display: grid; gap: 2px; margin: 0.75rem auto; width: fit-content; max-width: 100%; }
+  .ws-cell { width: clamp(26px,7vw,34px); height: clamp(26px,7vw,34px); display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; font-size: clamp(0.75rem,2vw,0.95rem); font-weight: 700; text-transform: uppercase; border-radius: 6px; background: #e8f5ff; color: #003366; cursor: pointer; border: 2px solid transparent; transition: background 0.1s, border-color 0.1s; user-select: none; }
+  .ws-cell.selecting { background: #ffe0a0; border-color: #f5a623; color: #7a4800; }
+  .ws-cell.found { background: #ffb3d9; border-color: #c06090; color: #7a1040; }
+  .ws-cell.found-alt1 { background: #c5f0c5; border-color: #5cb85c; color: #1a5c1a; }
+  .ws-cell.found-alt2 { background: #c5b3f7; border-color: #9b7cc8; color: #4a1c6c; }
+  .ws-cell.found-alt3 { background: #ffe0a0; border-color: #c89000; color: #7a4800; }
+  .ws-cell.found-alt4 { background: #b3e6ff; border-color: #5599cc; color: #004f7a; }
+  .word-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.75rem 0; }
+  .word-chip { font-family: 'Baloo 2', cursive; font-size: 0.9rem; font-weight: 700; padding: 5px 14px; border-radius: 50px; background: #e8f5ff; color: #003366; border: 2px solid #b3d6ff; transition: all 0.2s; }
+  .word-chip.found { text-decoration: line-through; background: #c5f0c5; border-color: #5cb85c; color: #1a5c1a; }
+  .ws-status { font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 700; color: #c06090; margin-top: 0.5rem; min-height: 1.5rem; }
+
+  /* SUDOKU */
+  .sudoku-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1px; background: #3a2e4a; border: 3px solid #3a2e4a; border-radius: 8px; overflow: hidden; width: fit-content; margin: 1rem auto; max-width: 100%; }
+  .sudoku-cell { width: clamp(30px,10vw,42px); height: clamp(30px,10vw,42px); background: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; font-size: clamp(0.85rem,2.5vw,1.1rem); font-weight: 700; color: #3a2e4a; border: none; border-right: 1px solid #ddd; border-bottom: 1px solid #ddd; cursor: pointer; }
+  .sudoku-cell.given { color: #4a1c6c; background: #f5f0ff; }
+  .sudoku-cell.user-input { color: #c06090; }
+  .sudoku-cell.selected { background: #ffd6f0 !important; }
+  .sudoku-cell.error { color: #c0392b; background: #ffd6d6; }
+  .sudoku-cell.correct { background: #c5f0c5; }
+  .numpad { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 0.75rem 0; }
+  .num-btn { width: 40px; height: 40px; border-radius: 10px; border: 2px solid #c5b3f7; background: #f5f0ff; font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 700; color: #4a1c6c; cursor: pointer; transition: transform 0.1s, background 0.1s; }
+  .num-btn:hover { background: #c5b3f7; }
+  .num-btn:active { transform: scale(0.92); }
+  .num-btn.erase { background: #ffd6d6; border-color: #f0a0a0; color: #8b0000; }
+  .check-btn { font-family: 'Baloo 2', cursive; font-size: 0.9rem; font-weight: 700; background: #c5f0c5; color: #1a5c1a; border: none; padding: 8px 18px; border-radius: 50px; cursor: pointer; box-shadow: 0 3px 0 #3a8a3a; transition: transform 0.1s; }
+  .check-btn:active { transform: translateY(2px); }
+  .feedback { font-size: 0.9rem; font-weight: 700; padding: 6px 12px; border-radius: 8px; margin-top: 0.5rem; display: none; }
+  .feedback.correct { background: #c5f0c5; color: #1a5c1a; display: block; }
+  .feedback.wrong { background: #ffd6d6; color: #8b0000; display: block; }
+  .score-display { text-align: center; font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 700; color: #7a4800; background: #fff0d0; padding: 6px 14px; border-radius: 50px; display: inline-block; margin-top: 0.5rem; }
+</style>
+
+<div class="hero">
+  <h1>✨ Fun Zone ✨</h1>
+  <p>Jokes · Riddles · Word Search · Sudoku</p>
+</div>
+<div class="nav">
+  <button class="nav-btn jokes active" onclick="showSection('jokes')">😂 Jokes</button>
+  <button class="nav-btn riddles" onclick="showSection('riddles')">🤔 Riddles</button>
+  <button class="nav-btn wordsearch" onclick="showSection('wordsearch')">🔍 Word Search</button>
+  <button class="nav-btn sudoku" onclick="showSection('sudoku')">🔢 Sudoku</button>
+</div>
+
+<div class="main">
+
+  <div id="jokes" class="section active">
+    <div class="section-title" style="color:#c06090">😂 Jokes</div>
+    <div class="card">
+      <p class="joke-text" id="joke-q"></p>
+      <button class="reveal-btn" id="joke-reveal-btn" onclick="revealPunchline()">🎉 Show answer!</button>
+      <p class="punchline" id="joke-a"></p>
+    </div>
+    <div style="text-align:center"><button class="refresh-btn" onclick="loadJoke()">🔄 New Joke!</button></div>
+  </div>
+
+  <div id="riddles" class="section">
+    <div class="section-title" style="color:#c06090">🤔 Riddles</div>
+    <div class="card">
+      <p class="joke-text" id="riddle-q"></p>
+      <button class="reveal-btn" id="riddle-reveal-btn" onclick="revealRiddle()">🔍 Show answer!</button>
+      <p class="punchline" id="riddle-a"></p>
+    </div>
+    <div style="text-align:center"><button class="refresh-btn" onclick="loadRiddle()">🔄 New Riddle!</button></div>
+  </div>
+
+  <div id="wordsearch" class="section">
+    <div class="section-title" style="color:#004f7a">🔍 Word Search</div>
+    <div class="card">
+      <div id="ws-theme" style="font-family:'Baloo 2',cursive;font-size:1rem;font-weight:700;color:#5599cc;margin-bottom:0.5rem;"></div>
+      <div class="word-list" id="ws-word-list"></div>
+      <div id="ws-grid"></div>
+      <div class="ws-status" id="ws-status"></div>
+      <div style="margin-top:0.75rem"><button class="refresh-btn" onclick="loadWordSearch()">🔄 New puzzle!</button></div>
+    </div>
+  </div>
+
+  <div id="sudoku" class="section">
+    <div class="section-title" style="color:#1a5c1a">🔢 Sudoku</div>
+    <div class="card">
+      <div id="sudoku-grid"></div>
+      <div class="numpad" id="numpad"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:0.5rem;">
+        <button class="check-btn" onclick="checkSudoku()">✔ Check</button>
+        <button class="refresh-btn" onclick="loadSudoku()">🔄 New puzzle!</button>
+      </div>
+      <div id="sudoku-feedback" class="feedback"></div>
+      <div style="text-align:center"><div class="score-display" id="sudoku-score">0 correct ⭐</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const jokes=[{q:"Why don't scientists trust atoms?",a:"Because they make up everything! 😄"},{q:"What do you call a fish without eyes?",a:"A fsh! 🐟"},{q:"Why did the math book look so sad?",a:"Because it had too many problems! 📚"},{q:"What do you call a sleeping dinosaur?",a:"A dino-snore! 🦕"},{q:"Why can't Elsa have a balloon?",a:"Because she'll let it go! 🎈"},{q:"What do you call cheese that isn't yours?",a:"Nacho cheese! 🧀"},{q:"Why did the bicycle fall over?",a:"Because it was two-tired! 🚲"},{q:"What do you call a bear with no teeth?",a:"A gummy bear! 🐻"},{q:"Why did the scarecrow win an award?",a:"Because he was outstanding in his field! 🌾"},{q:"What do you call a pig that does karate?",a:"A pork chop! 🥋"}];
+const riddles=[{q:"I have hands but can't clap. What am I?",a:"A clock! 🕐"},{q:"The more you take, the more you leave behind. What am I?",a:"Footsteps! 👣"},{q:"I'm tall when I'm young and short when I'm old. What am I?",a:"A candle! 🕯️"},{q:"What has to be broken before you can use it?",a:"An egg! 🥚"},{q:"What gets wetter as it dries?",a:"A towel! 🛁"},{q:"I have a head and a tail, but no body. What am I?",a:"A coin! 🪙"},{q:"What comes once in a minute, twice in a moment, but never in a thousand years?",a:"The letter M! 🔤"},{q:"I speak without a mouth and hear without ears. What am I?",a:"An echo! 🗣️"},{q:"I have cities but no houses, mountains but no trees. What am I?",a:"A map! 🗺️"},{q:"Light as a feather, but even the strongest can't hold me for long. What am I?",a:"Breath! 💨"}];
+
+let jokeIdx=0,riddleIdx=0;
+function loadJoke(){jokeIdx=(jokeIdx+1)%jokes.length;document.getElementById('joke-q').textContent=jokes[jokeIdx].q;document.getElementById('joke-a').textContent=jokes[jokeIdx].a;document.getElementById('joke-a').style.display='none';document.getElementById('joke-reveal-btn').style.display='inline-block';}
+function revealPunchline(){document.getElementById('joke-a').style.display='block';document.getElementById('joke-reveal-btn').style.display='none';}
+function loadRiddle(){riddleIdx=(riddleIdx+1)%riddles.length;document.getElementById('riddle-q').textContent=riddles[riddleIdx].q;document.getElementById('riddle-a').textContent=riddles[riddleIdx].a;document.getElementById('riddle-a').style.display='none';document.getElementById('riddle-reveal-btn').style.display='inline-block';}
+function revealRiddle(){document.getElementById('riddle-a').style.display='block';document.getElementById('riddle-reveal-btn').style.display='none';}
+
+// WORD SEARCH ENGINE
+const wsPuzzles=[
+  {theme:"🐾 Animals",words:["CAT","DOG","FISH","BIRD","LION","BEAR","FROG","DUCK"]},
+  {theme:"🍎 Fruits",words:["APPLE","MANGO","GRAPE","PLUM","KIWI","PEAR","LIME","FIG"]},
+  {theme:"🌈 Colors",words:["RED","BLUE","GREEN","PINK","GOLD","TEAL","ROSE","GREY"]},
+  {theme:"⭐ Space",words:["STAR","MOON","MARS","SUN","COMET","EARTH","ORBIT","NOVA"]},
+  {theme:"🏫 School",words:["PEN","BOOK","DESK","RULER","CHALK","PAINT","MAP","BELL"]}
+];
+
+const DIRS=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+const HIGHLIGHT_CLASSES=['found','found-alt1','found-alt2','found-alt3','found-alt4'];
+let wsGrid=[],wsSize=12,wsPlaced=[],wsPuzzleIdx=0,wsFoundWords=new Set();
+let wsDragging=false,wsStartCell=null,wsCurrentCells=[];
+
+function makeGrid(size){return Array.from({length:size},()=>Array(size).fill(''));}
+function randLetter(){return String.fromCharCode(65+Math.floor(Math.random()*26));}
+
+function placeWord(grid,word,size){
+  const attempts=100;
+  for(let a=0;a<attempts;a++){
+    const [dr,dc]=DIRS[Math.floor(Math.random()*DIRS.length)];
+    const r=Math.floor(Math.random()*size);
+    const c=Math.floor(Math.random()*size);
+    let ok=true;
+    const cells=[];
+    for(let i=0;i<word.length;i++){
+      const nr=r+dr*i,nc=c+dc*i;
+      if(nr<0||nr>=size||nc<0||nc>=size){ok=false;break;}
+      if(grid[nr][nc]&&grid[nr][nc]!==word[i]){ok=false;break;}
+      cells.push([nr,nc]);
+    }
+    if(ok){cells.forEach(([nr,nc],i)=>{grid[nr][nc]=word[i];});return cells;}
+  }
+  return null;
+}
+
+function buildWordSearch(puzzle){
+  const size=wsSize;
+  const grid=makeGrid(size);
+  const placed=[];
+  puzzle.words.forEach(w=>{
+    const cells=placeWord(grid,w,size);
+    if(cells)placed.push({word:w,cells});
+  });
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!grid[r][c])grid[r][c]=randLetter();
+  return {grid,placed};
+}
+
+function loadWordSearch(){
+  wsPuzzleIdx=(wsPuzzleIdx+1)%wsPuzzles.length;
+  const puzzle=wsPuzzles[wsPuzzleIdx];
+  wsFoundWords=new Set();
+  const result=buildWordSearch(puzzle);
+  wsGrid=result.grid;
+  wsPlaced=result.placed;
+  wsCurrentCells=[];
+  wsStartCell=null;
+
+  document.getElementById('ws-theme').textContent='Theme: '+puzzle.theme;
+  document.getElementById('ws-status').textContent='Find all '+puzzle.words.length+' words!';
+
+  const wl=document.getElementById('ws-word-list');
+  wl.innerHTML=puzzle.words.map(w=>`<span class="word-chip" id="wchip-${w}">${w}</span>`).join('');
+
+  const gridEl=document.getElementById('ws-grid');
+  gridEl.style.gridTemplateColumns=`repeat(${wsSize},1fr)`;
+  gridEl.innerHTML='';
+  for(let r=0;r<wsSize;r++){
+    for(let c=0;c<wsSize;c++){
+      const cell=document.createElement('div');
+      cell.className='ws-cell';
+      cell.textContent=wsGrid[r][c];
+      cell.dataset.r=r;cell.dataset.c=c;
+      cell.addEventListener('mousedown',wsDown);
+      cell.addEventListener('mouseover',wsOver);
+      cell.addEventListener('touchstart',wsTouchStart,{passive:true});
+      cell.addEventListener('touchmove',wsTouchMove,{passive:true});
+      gridEl.appendChild(cell);
+    }
+  }
+  document.addEventListener('mouseup',wsUp);
+  document.addEventListener('touchend',wsUp);
+}
+
+function getCell(r,c){return document.querySelector(`#ws-grid .ws-cell[data-r="${r}"][data-c="${c}"]`);}
+
+function getCellsInLine(r1,c1,r2,c2){
+  const dr=r2-r1,dc=c2-c1;
+  const len=Math.max(Math.abs(dr),Math.abs(dc));
+  if(len===0)return[[r1,c1]];
+  if(dr!==0&&dc!==0&&Math.abs(dr)!==Math.abs(dc))return[];
+  const sr=dr===0?0:dr/Math.abs(dr);
+  const sc=dc===0?0:dc/Math.abs(dc);
+  const cells=[];
+  for(let i=0;i<=len;i++)cells.push([r1+sr*i,c1+sc*i]);
+  return cells;
+}
+
+function clearSelecting(){
+  document.querySelectorAll('#ws-grid .ws-cell.selecting').forEach(el=>{
+    if(!el.classList.contains('found')&&!el.classList.contains('found-alt1')&&!el.classList.contains('found-alt2')&&!el.classList.contains('found-alt3')&&!el.classList.contains('found-alt4'))
+      el.classList.remove('selecting');
+    else el.classList.remove('selecting');
+  });
+}
+
+function wsDown(e){
+  wsDragging=true;
+  wsStartCell=[+e.currentTarget.dataset.r,+e.currentTarget.dataset.c];
+  wsCurrentCells=[wsStartCell];
+  clearSelecting();
+  getCell(...wsStartCell).classList.add('selecting');
+}
+
+function wsOver(e){
+  if(!wsDragging||!wsStartCell)return;
+  const r=+e.currentTarget.dataset.r,c=+e.currentTarget.dataset.c;
+  clearSelecting();
+  wsCurrentCells=getCellsInLine(wsStartCell[0],wsStartCell[1],r,c);
+  wsCurrentCells.forEach(([cr,cc])=>getCell(cr,cc).classList.add('selecting'));
+}
+
+function wsTouchStart(e){
+  const t=e.touches[0];
+  const el=document.elementFromPoint(t.clientX,t.clientY);
+  if(el&&el.classList.contains('ws-cell')){wsDragging=true;wsStartCell=[+el.dataset.r,+el.dataset.c];wsCurrentCells=[wsStartCell];clearSelecting();getCell(...wsStartCell).classList.add('selecting');}
+}
+
+function wsTouchMove(e){
+  if(!wsDragging||!wsStartCell)return;
+  const t=e.touches[0];
+  const el=document.elementFromPoint(t.clientX,t.clientY);
+  if(el&&el.classList.contains('ws-cell')){
+    const r=+el.dataset.r,c=+el.dataset.c;
+    clearSelecting();
+    wsCurrentCells=getCellsInLine(wsStartCell[0],wsStartCell[1],r,c);
+    wsCurrentCells.forEach(([cr,cc])=>getCell(cr,cc).classList.add('selecting'));
+  }
+}
+
+function wsUp(){
+  if(!wsDragging)return;
+  wsDragging=false;
+  if(!wsCurrentCells.length){clearSelecting();return;}
+  const selected=wsCurrentCells.map(([r,c])=>wsGrid[r][c]).join('');
+  const selectedRev=selected.split('').reverse().join('');
+  let matched=null;
+  wsPlaced.forEach(p=>{
+    if(!wsFoundWords.has(p.word)&&(p.word===selected||p.word===selectedRev))matched=p;
+  });
+  clearSelecting();
+  if(matched){
+    wsFoundWords.add(matched.word);
+    const colorClass=HIGHLIGHT_CLASSES[(wsFoundWords.size-1)%HIGHLIGHT_CLASSES.length];
+    matched.cells.forEach(([r,c])=>{
+      const el=getCell(r,c);
+      HIGHLIGHT_CLASSES.forEach(cl=>el.classList.remove(cl));
+      el.classList.add(colorClass);
+    });
+    const chip=document.getElementById('wchip-'+matched.word);
+    if(chip)chip.classList.add('found');
+    const total=wsPuzzles[wsPuzzleIdx].words.length;
+    if(wsFoundWords.size===total){
+      document.getElementById('ws-status').textContent='You found all the words! Amazing! 🌟🎉';
+    } else {
+      document.getElementById('ws-status').textContent=`✅ Found ${matched.word}! ${total-wsFoundWords.size} left!`;
+    }
+  } else {
+    document.getElementById('ws-status').textContent='Not a word — keep looking! 👀';
+    setTimeout(()=>{
+      if(wsFoundWords.size<wsPuzzles[wsPuzzleIdx].words.length)
+        document.getElementById('ws-status').textContent='Click and drag to select a word!';
+    },1200);
+  }
+  wsCurrentCells=[];wsStartCell=null;
+}
+
+// SUDOKU
+const sudokuPuzzles=[
+  {given:[[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]],solution:[[5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],[8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],[9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]]},
+  {given:[[0,0,0,2,6,0,7,0,1],[6,8,0,0,7,0,0,9,0],[1,9,0,0,0,4,5,0,0],[8,2,0,1,0,0,0,4,0],[0,0,4,6,0,2,9,0,0],[0,5,0,0,0,3,0,2,8],[0,0,9,3,0,0,0,7,4],[0,4,0,0,5,0,0,3,6],[7,0,3,0,1,8,0,0,0]],solution:[[4,3,5,2,6,9,7,8,1],[6,8,2,5,7,1,4,9,3],[1,9,7,8,3,4,5,6,2],[8,2,6,1,9,5,3,4,7],[3,7,4,6,8,2,9,1,5],[9,5,1,7,4,3,6,2,8],[5,1,9,3,2,6,8,7,4],[2,4,8,9,5,7,1,3,6],[7,6,3,4,1,8,2,5,9]]},
+  {given:[[0,2,0,6,0,8,0,0,0],[5,8,0,0,0,9,7,0,0],[0,0,0,0,4,0,0,0,0],[3,7,0,0,0,0,5,0,0],[6,0,0,0,0,0,0,0,4],[0,0,8,0,0,0,0,1,3],[0,0,0,0,2,0,0,0,0],[0,0,9,8,0,0,0,3,6],[0,0,0,3,0,6,0,9,0]],solution:[[1,2,3,6,7,8,9,4,5],[5,8,4,2,3,9,7,6,1],[9,6,7,1,4,5,3,2,8],[3,7,2,4,6,1,5,8,9],[6,9,1,5,8,3,2,7,4],[4,5,8,7,9,2,6,1,3],[8,3,6,9,2,4,1,5,7],[2,1,9,8,5,7,4,3,6],[7,4,5,3,1,6,8,9,2]]}
+];
+let sdIdx=0,sdSelected=null,sdUserGrid=[],sdGiven=[];
+function loadSudoku(){
+  sdIdx=(sdIdx+1)%sudokuPuzzles.length;
+  sdSelected=null;
+  const puzzle=sudokuPuzzles[sdIdx];
+  sdGiven=puzzle.given.map(r=>[...r]);
+  sdUserGrid=puzzle.given.map(r=>[...r]);
+  let html='<div class="sudoku-grid">';
+  for(let r=0;r<9;r++){for(let c=0;c<9;c++){const val=puzzle.given[r][c];const bb=(r===2||r===5)?'2px solid #9b7cc8':'1px solid #ddd';const br=(c===2||c===5)?'2px solid #9b7cc8':'1px solid #ddd';const cls=val?'sudoku-cell given':'sudoku-cell';html+=`<div class="${cls}" id="sd-${r}-${c}" style="border-bottom:${bb};border-right:${br}" onclick="selectCell(${r},${c})">${val||''}</div>`;}}
+  html+='</div>';
+  document.getElementById('sudoku-grid').innerHTML=html;
+  let np='';for(let n=1;n<=9;n++)np+=`<button class="num-btn" onclick="enterNum(${n})">${n}</button>`;
+  np+=`<button class="num-btn erase" onclick="enterNum(0)">✕</button>`;
+  document.getElementById('numpad').innerHTML=np;
+  document.getElementById('sudoku-feedback').style.display='none';
+  document.getElementById('sudoku-score').textContent='0 correct ⭐';
+}
+function selectCell(r,c){if(sdGiven[r][c])return;if(sdSelected)document.getElementById(`sd-${sdSelected[0]}-${sdSelected[1]}`).classList.remove('selected');sdSelected=[r,c];document.getElementById(`sd-${r}-${c}`).classList.add('selected');}
+function enterNum(n){if(!sdSelected)return;const[r,c]=sdSelected;if(sdGiven[r][c])return;sdUserGrid[r][c]=n;const el=document.getElementById(`sd-${r}-${c}`);el.textContent=n||'';el.classList.remove('error','correct','user-input');if(n)el.classList.add('user-input');}
+function checkSudoku(){const puzzle=sudokuPuzzles[sdIdx];let correct=0,total=0;for(let r=0;r<9;r++){for(let c=0;c<9;c++){if(!sdGiven[r][c]){total++;const el=document.getElementById(`sd-${r}-${c}`);el.classList.remove('error','correct');if(sdUserGrid[r][c]){if(sdUserGrid[r][c]===puzzle.solution[r][c]){el.classList.add('correct');correct++;}else el.classList.add('error');}}}}
+document.getElementById('sudoku-score').textContent=`${correct} correct ⭐`;
+const fb=document.getElementById('sudoku-feedback');if(correct===total&&total>0){fb.textContent='You solved it! Incredible! 🎉🌟';fb.className='feedback correct';}else{fb.textContent='Green = correct, red = try again! Keep going! 💪';fb.className='feedback wrong';}}
+
+function showSection(name){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById(name).classList.add('active');document.querySelector(`.nav-btn.${name}`).classList.add('active');}
+
+loadJoke();loadRiddle();loadWordSearch();loadSudoku();
+</script>
